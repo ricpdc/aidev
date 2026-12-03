@@ -43,7 +43,15 @@ Web estática para registrar sesiones de estudio y motivarse viendo la racha de 
 - Mantenlo breve (máximo ~50 líneas): resume o elimina lo que ya no aporte. 
 - Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de dejarlo en la memoria. 
 - No guardes nunca datos sensibles (claves, tokens, datos personales). 
+
+
+## Comandos 
+- Tests: `node --test` 
  
+## Reglas 
+- Lee `docs/constitution.md` y la spec activa (`specs/NNN-*/`) antes de tocar código.
+
+
 ## Límites 
 - ✅ Siempre: respetar las reglas de fechas y racha, mantener los textos en español. 
 - ✅ Siempre: actualizar 'MEMORY.md' al terminar cada tarea.
@@ -60,9 +68,3 @@ vista móvil.
 - Comprobar que «Este mes» incluye el día 1 y el último del mes, cambia al pasar de mes e ignora fechas futuras.
 - Revisar el diseño a 320–390 px y la navegación con teclado (foco visible).
 - Para empezar de cero: DevTools → Application → Local Storage → borrar la clave `diario-de-estudio-sesiones`.
-
-## Comandos 
-- Tests: `node --test` 
- 
-## Reglas 
-- Lee `docs/constitution.md` y la spec activa (`specs/NNN-*/`) antes de tocar código.
