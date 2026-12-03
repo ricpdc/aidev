@@ -13,6 +13,7 @@ Web estática para registrar sesiones de estudio y motivarse viendo la racha de 
 - Textos de la interfaz en español. 
 - Código simple, nombres descriptivos y comentarios solo donde aporten. 
 - Diseño limpio y responsive; cualquier pantalla nueva debe verse bien en el móvil. 
+- Identidad visual: cuaderno de estudio (papel cuadriculado, tinta azul-negra y sello rojo para la racha). Sin fuentes ni imágenes externas: debe funcionar sin conexión.
  
 ## Datos 
 - localStorage, clave `diario-de-estudio-sesiones`: array de `{ fecha: "AAAA-MM-DD", tema, minutos, creadoEn }` (`creadoEn` ordena las sesiones del mismo día). 
@@ -50,9 +51,18 @@ Web estática para registrar sesiones de estudio y motivarse viendo la racha de 
 - 🚫 Nunca: añadir dependencias, frameworks o un paso de build. 
  
 ## Verificación 
-- No hay tests ni lint. Probar abriendo `index.html` en el navegador.
+- No hay tests automáticos. Después de cada cambio, verifica con el MCP de Chrome 
+DevTools: abre `index.html`, prueba la funcionalidad, revisa la consola y comprueba la 
+vista móvil.
 - Comprobar que «Mejor racha» coincide con el tramo más largo y que una fecha futura no la aumenta.
 - Probar editar (incluido cancelar) y borrar (aceptar y rechazar); las dos rachas deben recalcularse.
 - Comprobar que «Esta semana» incluye lunes y domingo, ignora fechas futuras y se actualiza al editar o borrar.
 - Comprobar que «Este mes» incluye el día 1 y el último del mes, cambia al pasar de mes e ignora fechas futuras.
+- Revisar el diseño a 320–390 px y la navegación con teclado (foco visible).
 - Para empezar de cero: DevTools → Application → Local Storage → borrar la clave `diario-de-estudio-sesiones`.
+
+## Comandos 
+- Tests: `node --test` 
+ 
+## Reglas 
+- Lee `docs/constitution.md` y la spec activa (`specs/NNN-*/`) antes de tocar código.

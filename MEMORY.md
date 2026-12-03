@@ -6,6 +6,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Rediseño visual tipo cuaderno de estudio. 
 - Probada en Chrome (DevTools) con 3 sesiones seguidas a 375 px: racha 3, mejor racha 3, sin errores de consola ni desbordamiento. 
 - Iconos (fuego de racha y editar/borrar) ahora SVG en línea en vez de emoji. 
+- Spec 001 «mapa de calor» creada (`specs/001-heat-map/`): spec.md + plan.md + tasks.md; clarificaciones resueltas (8 semanas lun-dom, última parcial, reutilizar formulario, saturación a 180 min, clic con sesión muestra listado+tiempo).
+- Implementada la fase 001: funciones puras en app.js (semanasDelMapa, minutosPorDia, intensidad + helpers), render del mapa en app.js, contenedor/estilos en index.html/styles.css, tests `node --test` (7/7 en verde). Mapa: 8 semanas, verde tipo GitHub, clic sin sesión → alta, con sesión → detalle. 
+- Cambio de requisitos fase 001 (nueva): cuadrícula 10×7, celdas más pequeñas, tras el formulario, gris para vacías, tooltip con sesiones y duración; RF-10…RF-13 añadidos, plan y tasks actualizados, spec aprobado.
+- Cambio de requisito: al tocar tasks, solo se reabren las tareas afectadas por el cambio; no se resetean todas las tareas. Comando `sdd-change` actualizado en consecuencia.
 - Datos en localStorage, clave `diario-de-estudio-sesiones`. 
 - Probada en Chrome (DevTools) con 3 sesiones seguidas a 375 px: racha 3, mejor racha 3, sin errores de consola ni desbordamiento. 
  

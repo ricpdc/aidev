@@ -169,6 +169,70 @@ h1 {
   border-bottom: 1px solid var(--linea);
 }
 
+.tarjeta--mapa .ayuda {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.tarjeta--mapa {
+  position: relative;
+}
+
+.mapa-calor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.semana-mapa {
+  display: grid;
+  gap: 4px;
+}
+
+.semana-eticapa {
+  font-size: 0.7rem;
+  color: var(--tinta-suave);
+  text-align: right;
+  padding-right: 4px;
+}
+
+.celdas-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 420px;
+}
+
+.celda-mapa {
+  aspect-ratio: 1;
+  background: #e0e4e0;
+  border: 1px solid var(--linea);
+  border-radius: 2px;
+}
+
+.celda-mapa.llena {
+  background-color: #2ea043;
+}
+
+.mapa-tooltip {
+  position: absolute;
+  z-index: 5;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--papel-alto);
+  border: 1px solid var(--sello);
+  border-radius: 2px;
+  font-size: 0.85rem;
+  box-shadow: 3px 3px 0 rgba(23, 38, 48, 0.08);
+}
+
+.mapa-tooltip-tiempo {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-weight: 600;
+}
+
 h2 {
   margin: 0 0 18px;
   font-family: var(--display);
