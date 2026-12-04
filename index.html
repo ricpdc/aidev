@@ -36,6 +36,18 @@
       </dl>
     </section>
 
+    <section class="tarjeta tarjeta--objetivo" aria-label="Objetivo semanal">
+      <h2>Objetivo semanal</h2>
+      <p class="ayuda">Minutos de estudio que te propones esta semana.</p>
+
+      <div class="campo">
+        <label for="objetivo">Objetivo semanal (minutos)</label>
+        <input type="number" id="objetivo" min="15" step="1" placeholder="Ej.: 120">
+      </div>
+
+      <p class="objetivo-progreso" id="objetivo-progreso" data-estado="sin-objetivo" role="status"></p>
+    </section>
+
     <section class="tarjeta tarjeta--formulario">
       <h2 id="titulo-formulario">Nueva sesión</h2>
 

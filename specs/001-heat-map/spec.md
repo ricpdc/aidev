@@ -1,5 +1,7 @@
 # Spec 001 — Mapa de calor de estudio
 
+Estado: aprobada
+
 ## Contexto y objetivo
 
 El Diario de Estudio ya registra sesiones, calcula la racha actual y la mejor racha, y muestra totales semanal y mensual. El usuario quiere una vista visual que muestre, de forma compacta, qué días de las últimas semanas ha estudiado y cuánto.
@@ -33,6 +35,7 @@ El mapa cubre las **8 semanas naturales** de lunes a domingo, siendo la última 
 - RF-11: EL SISTEMA MOSTRARÁ en gris las celdas de la cuadrícula que no tengan sesión.
 - RF-12: EL SISTEMA MOSTRARÁ la fecha del lunes de cada semana como etiqueta.
 - RF-13: CUANDO el usuario se sitúe en una celda, ENTONCES el sistema MOSTRARÁ un tooltip con las sesiones y la duración de cada una.
+- RF-14: EL SISTEMA MOSTRARÁ un objetivo semanal de estudio configurable por el usuario en minutos, con persistencia en localStorage y, para la semana actual, indicará el progreso hacia ese objetivo con el tiempo efectivamente estudiado, mostrando «minutos estudiados / minutos objetivo» (p. ej., «Has estudiado 45 de 120 min»). WHEN la semana actual está parcial, THEN el sistema SHALL calcular el progreso solo con las sesiones de los días transcurridos hasta hoy; las sesiones con fecha futura SHALL excluirse. El objetivo semanal SHALL reiniciarse cada semana natural (lunes–domingo).
 
 ## Requisitos no funcionales
 
@@ -47,6 +50,13 @@ El mapa cubre las **8 semanas naturales** de lunes a domingo, siendo la última 
 - Hoy no hay sesión pero ayer sí: SHALL mostrarse la celda de ayer y la racha continuar.
 - La cuadrícula de 10 semanas puede terminar en una semana parcial: las celdas de días posteriores a hoy se mostrarán en gris.
 - Si una semana tiene varias sesiones, el tooltip muestra todas y la duración total.
+- El usuario no tiene objetivo semanal configurado: el sistema SHALL mostrar el estado sin objetivo.
+- SI el usuario tiene objetivo semanal configurado y la semana actual no tiene sesiones registradas, ENTONCES el sistema SHALL mostrar 0 minutos estudiados y los minutos objetivo restantes iguales al objetivo configurado.
+- El objetivo semanal ya está cumplido o superado: el sistema SHALL indicar el cumplimiento o la superación del objetivo.
+- La semana actual tiene varias sesiones: el sistema SHALL calcular el progreso como la suma de los minutos de todas las sesiones de esa semana.
+- El progreso SHALL calcularse solo para la semana actual.
+- Cuando la semana actual está parcial, el sistema SHALL calcular el progreso hacia el objetivo semanal solo con las sesiones de los días transcurridos hasta hoy; las sesiones con fecha futura SHALL excluirse.
+- Cuando comienza una nueva semana natural (lunes–domingo), el sistema SHALL reiniciar el objetivo semanal y recalcular el progreso de la semana actual.
 
 ## Fuera de alcance
 
@@ -55,6 +65,8 @@ El mapa cubre las **8 semanas naturales** de lunes a domingo, siendo la última 
 - Animaciones o interacciones de transición de color.
 - Animación del tooltip.
 - Cambios de las celdas anteriores (tamaño, colores, disposición) ya aplicados en esta fase.
+- Establecer objetivos semanales por tema o por área concreta.
+- Configurar recordatorios o notificaciones para alcanzar el objetivo.
 
 ## Criterios de finalización
 
@@ -69,4 +81,9 @@ El mapa cubre las **8 semanas naturales** de lunes a domingo, siendo la última 
   - Formulario: reutilización del de alta/edición confirmada.
   - Saturación: decisión tomada (saturar a 180 min, lineal en 15–180).
   - RF-9 y resto: decisiones tomadas (clic en celda con sesión muestra listado y tiempo).
-- Ninguna pendiente.
+  - RF-14: progreso como «minutos estudiados / minutos objetivo», con objetivo semanal configurable en minutos y cálculo del progreso en semanas parciales (aclarado en esta fase).
+  - RF-14: mecanismo de introducción del objetivo semanal: decisión tomada (campo numérico nuevo en zona/tarjeta dedicada de la interfaz).
+  - RF-14: persistencia del objetivo semanal en localStorage: decisión tomada (persistir en localStorage).
+  - RF-14: reinicio semanal del objetivo semanal: decisión tomada (reinicio cada semana natural, lunes–domingo).
+- Pendientes:
+  - Ninguna.

@@ -151,6 +151,39 @@ h1 {
   white-space: nowrap;
 }
 
+/* Objetivo semanal */
+
+.tarjeta--objetivo .ayuda {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.tarjeta--objetivo .objetivo-progreso {
+  margin: 14px 0 0;
+  padding: 12px;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--lavado);
+  border: 1px solid var(--linea);
+}
+
+.tarjeta--objetivo .objetivo-progreso[data-estado="cumplido"],
+.tarjeta--objetivo .objetivo-progreso[data-estado="superado"] {
+  border-color: #2ea043;
+  border-left-width: 4px;
+  background: #f1f8f2;
+}
+
+.tarjeta--objetivo .objetivo-progreso[data-estado="sin-objetivo"] {
+  background: transparent;
+  border: 1px dashed var(--linea);
+  color: var(--tinta-suave);
+  font-family: var(--texto);
+  font-weight: 400;
+}
+
 /* Secciones */
 
 .tarjeta {

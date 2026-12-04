@@ -1,6 +1,9 @@
 // Clave con la que guardamos las sesiones en el navegador.
 const CLAVE = "diario-de-estudio-sesiones";
 
+// Clave con la que guardamos el objetivo semanal en el navegador.
+const CLAVE_OBJETIVO = "diario-de-estudio-objetivo";
+
 // Iconos dibujados en SVG: así se ven igual en cualquier sistema y encajan
 // con el estilo de cuaderno (los emoji cambian de forma según el dispositivo).
 const ICONO_EDITAR = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -17,10 +20,10 @@ const ICONO_BORRAR = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="fal
 
 // --- Mapa de calor: funciones puras (sin DOM ni localStorage) ---
 
-// Devuelve las "cantidad" semanas (por defecto 8) de lunes a domingo sobre las
+// Devuelve las "cantidad" semanas (por defecto 10) de lunes a domingo sobre las
 // que se dibuja el mapa de calor. La última semana puede estar parcial (hasta
 // el dia de "hoy").
-function semanasDelMapa(hoy, cantidad = 8) {
+function semanasDelMapa(hoy, cantidad = 10) {
   const lunesActual = textoAFecha(hoy);
   lunesActual.setDate(lunesActual.getDate() - ((lunesActual.getDay() + 6) % 7));
 
@@ -86,7 +89,7 @@ function intensidad(minutos) {
 // En Node (para los tests) exponemos las funciones puras. En el navegador no
 // existe "module", asi que esto no hace nada.
 if (typeof module !== "undefined") {
-  module.exports = { semanasDelMapa, minutosPorDia, intensidad, textoAFecha, fechaATexto };
+  module.exports = { semanasDelMapa, minutosPorDia, intensidad, textoAFecha, fechaATexto, lunesDeSemana, minutosSemanaActual, progresoSemanal, esSemanaNueva, objetivoValido };
 }
 
   // --- Fechas (siempre en hora local) ---
@@ -120,6 +123,95 @@ if (typeof module !== "undefined") {
     }).format(textoAFecha(texto));
   }
 
+  // --- Progreso semanal: funciones puras (sin DOM ni localStorage) ---
+
+  // Devuelve el lunes ("AAAA-MM-DD") de la semana natural (lunes a domingo)
+  // que contiene a "hoy".
+  function lunesDeSemana(hoy) {
+    const fecha = textoAFecha(hoy);
+    // getDay() devuelve domingo = 0; lo pasamos a lunes = 0.
+    const lunes = new Date(
+      fecha.getFullYear(),
+      fecha.getMonth(),
+      fecha.getDate() - ((fecha.getDay() + 6) % 7)
+    );
+    return fechaATexto(lunes);
+  }
+
+  // Suma los minutos de las sesiones de la semana actual (lunes a domingo) con
+  // fecha <= "hoy". Excluye las futuras y las de otras semanas.
+  function minutosSemanaActual(sesiones, hoy) {
+    const lunes = lunesDeSemana(hoy);
+    const domingoFecha = textoAFecha(lunes);
+    domingoFecha.setDate(domingoFecha.getDate() + 6);
+    const domingo = fechaATexto(domingoFecha);
+
+    let total = 0;
+
+    for (const sesion of sesiones) {
+      if (
+        typeof sesion.fecha !== "string" ||
+        sesion.fecha < lunes ||
+        sesion.fecha > domingo ||
+        sesion.fecha > hoy
+      ) {
+        continue;
+      }
+
+      const minutos = Number(sesion.minutos);
+      if (Number.isFinite(minutos)) {
+        total += minutos;
+      }
+    }
+
+    return total;
+  }
+
+  // Progreso hacia el objetivo de la semana actual: { semana, estudiado,
+  // objetivo, restante, estado }.
+  function progresoSemanal(sesiones, objetivo, hoy) {
+    const lunes = lunesDeSemana(hoy);
+    const estudiado = minutosSemanaActual(sesiones, hoy);
+
+    if (!Number.isFinite(objetivo)) {
+      return {
+        semana: lunes,
+        estudiado: 0,
+        objetivo: 0,
+        restante: 0,
+        estado: "sin-objetivo",
+      };
+    }
+
+    const restante = Math.max(0, objetivo - estudiado);
+    let estado;
+    if (estudiado > objetivo) {
+      estado = "superado";
+    } else if (estudiado === objetivo) {
+      estado = "cumplido";
+    } else {
+      estado = "en-curso";
+    }
+
+    return { semana: lunes, estudiado, objetivo, restante, estado };
+  }
+
+  // ¿Hemos entrado en una semana natural distinta a la del último cálculo?
+  // "semanaAnterior" es el lunes de esa semana. Sirve para reiniciar el
+  // progreso al llegar un lunes nuevo (el objetivo no cambia).
+  function esSemanaNueva(semanaAnterior, hoy) {
+    if (!semanaAnterior) {
+      return false;
+    }
+    return lunesDeSemana(hoy) !== semanaAnterior;
+  }
+
+  // ¿Es válido como objetivo semanal? Debe ser un número entero de al menos
+  // 15 minutos (un objetivo menor no tendría sentido).
+  function objetivoValido(valor) {
+    return Number.isInteger(valor) && valor >= 15;
+  }
+
 if (typeof document !== "undefined") {
   const formulario = document.getElementById("form-sesion");
   const campoFecha = document.getElementById("fecha");
@@ -137,8 +229,17 @@ if (typeof document !== "undefined") {
   const botonGuardar = document.getElementById("boton-guardar");
   const botonCancelar = document.getElementById("boton-cancelar");
   const mapaCalor = document.getElementById("mapa-calor");
+  const campoObjetivo = document.getElementById("objetivo");
+  const mensajeObjetivo = document.getElementById("objetivo-progreso");
 
   let sesiones = cargarSesiones();
+
+  // Objetivo semanal de estudio guardado (minutos); null si no hay ninguno.
+  let objetivo = cargarObjetivo();
+
+  // Lunes ("AAAA-MM-DD") de la semana del último progreso mostrado. Nos sirve
+  // para detectar que ha empezado una semana natural nueva (reinicio semanal).
+  let semanaDelProgreso = null;
 
   // Sesión que se está editando, o null si el formulario crea una nueva.
   let sesionEnEdicion = null;
@@ -322,7 +423,59 @@ if (typeof document !== "undefined") {
     localStorage.setItem(CLAVE, JSON.stringify(sesiones));
   }
 
+  // --- Objetivo semanal: almacenamiento ---
+
+  // Guarda el objetivo semanal en minutos. Con null borra el objetivo guardado.
+  function guardarObjetivo(objetivo) {
+    if (objetivo === null) {
+      localStorage.removeItem(CLAVE_OBJETIVO);
+      return;
+    }
+    localStorage.setItem(CLAVE_OBJETIVO, String(objetivo));
+  }
+
+  // Carga el objetivo semanal guardado o null si no hay ninguno.
+  function cargarObjetivo() {
+    const guardado = localStorage.getItem(CLAVE_OBJETIVO);
+    if (guardado === null) {
+      return null;
+    }
+    const objetivo = Number(guardado);
+    return objetivoValido(objetivo) ? objetivo : null;
+  }
+
   // --- Dibujar la interfaz ---
+
+  // Renderiza la zona del objetivo semanal: el campo guardado y el indicador
+  // de progreso «estudiado / objetivo» con el estado correspondiente.
+  function renderObjetivo() {
+    const hoy = fechaDeHoy();
+    const resultado = progresoSemanal(sesiones, objetivo, hoy);
+
+    // Reinicio semanal (RF-5): al entrar en un lunes nuevo el progreso de la
+    // semana vuelve a empezar, porque se calcula al vuelo solo con las sesiones
+    // de la semana actual. El objetivo sigue vigente hasta que el usuario lo
+    // cambie: aquí no se toca ni se guarda.
+    semanaDelProgreso = resultado.semana;
+
+    if (objetivo === null) {
+      campoObjetivo.value = "";
+      mensajeObjetivo.dataset.estado = "sin-objetivo";
+      mensajeObjetivo.textContent = "Sin objetivo configurado. Añade tu meta semanal para empezar a ver el progreso.";
+      return;
+    }
+
+    campoObjetivo.value = String(objetivo);
+    mensajeObjetivo.dataset.estado = resultado.estado;
+
+    if (resultado.estado === "cumplido") {
+      mensajeObjetivo.textContent = `Objetivo cumplido: has estudiado ${resultado.estudiado} de ${resultado.objetivo} min`;
+    } else if (resultado.estado === "superado") {
+      mensajeObjetivo.textContent = `Objetivo superado: has estudiado ${resultado.estudiado} de ${resultado.objetivo} min`;
+    } else {
+      mensajeObjetivo.textContent = `Has estudiado ${resultado.estudiado} de ${resultado.objetivo} min`;
+    }
+  }
 
   function render() {
     renderMapa();
@@ -333,6 +486,8 @@ if (typeof document !== "undefined") {
     mejorRachaNumero.textContent = calcularMejorRacha();
     minutosSemana.textContent = formatearDuracion(calcularMinutosSemana());
     minutosMes.textContent = formatearDuracion(calcularMinutosMes());
+
+    renderObjetivo();
 
     // De la más reciente a la más antigua. Si dos sesiones son del mismo
     // día, primero la que se añadió más tarde.
@@ -578,6 +733,19 @@ if (typeof document !== "undefined") {
 
   botonCancelar.addEventListener("click", salirDeEdicion);
 
+  // --- Objetivo semanal ---
+
+  // Al salir del campo guardamos el objetivo (o null si está vacío o no es un
+  // número válido) y refrescamos el indicador de progreso.
+  // Al salir del campo guardamos el objetivo (o null si está vacío o no llega
+  // al mínimo de 15 minutos) y refrescamos el indicador de progreso.
+  campoObjetivo.addEventListener("change", () => {
+    const valor = Number(campoObjetivo.value);
+    objetivo = objetivoValido(valor) ? valor : null;
+    guardarObjetivo(objetivo);
+    renderObjetivo();
+  });
+
   mapaCalor.addEventListener("click", (evento) => {
     const celda = evento.target.closest("[data-fecha]");
     if (!celda) {
@@ -598,6 +766,24 @@ if (typeof document !== "undefined") {
       mostrarTooltip(fecha);
     } else {
       abrirAltaEnFecha(fecha);
+    }
+  });
+
+  // --- Reinicio semanal (RF-5) ---
+
+  // La página puede quedarse abierta de un domingo a un lunes. Al volver a
+  // ella comprobamos si ha empezado una semana nueva y, si es así, volvemos a
+  // pintar: el progreso arranca de 0 y el objetivo sigue vigente.
+  function refrescarSiCambiaLaSemana() {
+    if (esSemanaNueva(semanaDelProgreso, fechaDeHoy())) {
+      render();
+    }
+  }
+
+  window.addEventListener("focus", refrescarSiCambiaLaSemana);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      refrescarSiCambiaLaSemana();
     }
   });
 

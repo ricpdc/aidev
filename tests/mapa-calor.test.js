@@ -2,13 +2,13 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { semanasDelMapa, minutosPorDia, intensidad, textoAFecha } = require("../app.js");
 
-test("semanasDelMapa devuelve 8 semanas lun-dom", () => {
-  const semanas = semanasDelMapa("2026-11-27", 8);
-  assert.equal(semanas.length, 8);
+test("semanasDelMapa devuelve 10 semanas lun-dom por defecto", () => {
+  const semanas = semanasDelMapa("2026-11-27");
+  assert.equal(semanas.length, 10);
 });
 
 test("la ultima semana es parcial si hoy no es domingo", () => {
-  const semanas = semanasDelMapa("2026-11-27", 8);
+  const semanas = semanasDelMapa("2026-11-27", 10);
   assert.deepEqual(semanas[0].dias, [
     "2026-11-23",
     "2026-11-24",
@@ -19,8 +19,8 @@ test("la ultima semana es parcial si hoy no es domingo", () => {
 });
 
 test("la primera semana empieza en lunes", () => {
-  const semanas = semanasDelMapa("2026-11-27", 8);
-  assert.equal(semanas[7].lunes, "2026-10-05");
+  const semanas = semanasDelMapa("2026-11-27", 10);
+  assert.equal(semanas[9].lunes, "2026-09-21");
 });
 
 test("minutosPorDia suma las sesiones por dia e ignora las futuras", () => {
